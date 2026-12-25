@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold Monitor — เฝ้าราคาทองคำ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23f5c451'/%3E%3Ctext x='16' y='21' font-size='13' font-weight='bold' text-anchor='middle' fill='%233a2a00'%3EAu%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0b0f1a;
+    --panel: #131a2b;
+    --panel2: #1a2238;
+    --line: #26314d;
+    --text: #e8ecf5;
+    --muted: #8b97b3;
+    --gold: #f5c451;
+    --gold2: #d9a327;
+    --green: #34d399;
+    --red: #f87171;
+    --amber: #fbbf24;
+    --blue: #60a5fa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: radial-gradient(1200px 500px at 70% -10%, #1d2745 0%, var(--bg) 55%);
+    color: var(--text); font-family: "Segoe UI", "Sarabun", "Tahoma", system-ui, sans-serif;
+    min-height: 100vh;
+  }
+  header {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 18px 24px; border-bottom: 1px solid var(--line);
+    background: rgba(11, 15, 26, .75); backdrop-filter: blur(8px);
+    position: sticky; top: 0; z-index: 10; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .coin {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: linear-gradient(135deg, #ffe08a, var(--gold2));
+    color: #3a2a00; display: grid; place-items: center; font-weight: 800; font-size: 15px;
+    box-shadow: 0 0 22px rgba(245, 196, 81, .35);
+  }
+  .brand h1 { font-size: 18px; margin: 0; letter-spacing: .3px; }
+  .brand small { color: var(--muted); font-size: 12px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button {
+    font: inherit; font-size: 13px; cursor: pointer; border-radius: 10px;
+    padding: 9px 14px; border: 1px solid var(--line); color: var(--text);
+    background: var(--panel2); transition: .15s;
+  }
+  button:hover { border-color: var(--gold); color: var(--gold); }
+  button.primary { background: linear-gradient(135deg, #ffe08a, var(--gold2)); color: #2b1f00; border: none; font-weight: 700; }
+  button.primary:hover { filter: brightness(1.08); color: #2b1f00; }
+  .pill {
+    font-size: 12px; color: var(--muted); border: 1px solid var(--line);
+    padding: 6px 10px; border-radius: 999px; background: rgba(19, 26, 43, .6);
+  }
+  main { max-width: 1240px; margin: 22px auto 40px; padding: 0 20px; display: grid; gap: 16px; }
+  .card {
+    background: linear-gradient(180deg, var(--panel), rgba(19, 26, 43, .82));
+    border: 1px solid var(--line); border-radius: 16px; padding: 18px;
+  }
+  .card h2 { margin: 0 0 12px; font-size: 14px; color: var(--muted); font-weight: 600; letter-spacing: .3px; }
+  .hero { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .hero .label { color: var(--muted); font-size: 13px; }
+  .price { font-size: 46px; font-weight: 800; color: var(--gold); line-height: 1.1; margin: 4px 0; font-variant-numeric: tabular-nums; }
+  .price .unit { font-size: 15px; color: var(--muted); font-weight: 500; margin-left: 8px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .chg.up { color: var(--green); font-weight: 700; }
+  .chg.down { color: var(--red); font-weight: 700; }
+  .hero-right { text-align: right; }
+  .badge { display: inline-block; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+  .badge.down { background: rgba(248, 113, 113, .14); color: var(--red); border: 1px solid rgba(248, 113, 113, .35); }
+  .badge.up { background: rgba(52, 211, 153, .14); color: var(--green); border: 1px solid rgba(52, 211, 153, .35); }
+  .badge.mix { background: rgba(251, 191, 36, .12); color: var(--amber); border: 1px solid rgba(251, 191, 36, .35); }
+  .hint { color: var(--muted); font-size: 11px; margin-top: 6px; }
+  .stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .stat { padding: 14px 16px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+  .stat .k { color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+  .stat .v { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .n { color: var(--muted); font-size: 11px; margin-top: 3px; }
+  .cols { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; align-items: start; }
+  .col { display: grid; gap: 16px; }
+  #chart svg { width: 100%; height: auto; display: block; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 12px; margin-top: 8px; }
+  .legend i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+  .rule {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 12px 14px; border-radius: 12px; background: var(--panel2);
+    border: 1px solid var(--line); border-left: 3px solid var(--line); margin-bottom: 8px;
+  }
+  .rule:last-child { margin-bottom: 0; }
+  .rule.buy { border-left-color: var(--green); }
+  .rule.tp { border-left-color: var(--amber); }
+  .rule.exit { border-left-color: var(--red); }
+  .rule.rebuy { border-left-color: var(--blue); }
+  .rule .name { font-weight: 600; font-size: 14px; }
+  .rule .cond { color: var(--muted); font-size: 12px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .state { font-size: 11px; padding: 4px 9px; border-radius: 999px; white-space: nowrap; border: 1px solid var(--line); color: var(--muted); }
+  .state.on { color: #052e1c; background: var(--green); border-color: var(--green); font-weight: 700; }
+  .state.on.exit { background: var(--red); color: #3b0a0a; border-color: var(--red); }
+  .plan-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+  .plan-row:last-child { border-bottom: none; }
+  .plan-row span:first-child { color: var(--muted); }
+  .plan-row b { font-variant-numeric: tabular-nums; }
+  .plan-status { padding: 12px 14px; border-radius: 12px; margin-bottom: 10px; font-size: 13px; }
+  .plan-status.flat { background: rgba(139, 151, 179, .1); border: 1px solid var(--line); color: var(--muted); }
+  .plan-status.holding { background: rgba(52, 211, 153, .1); border: 1px solid rgba(52, 211, 153, .35); color: var(--green); font-weight: 600; }
+  .alert { padding: 12px 14px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); margin-bottom: 8px; }
+  .alert:last-child { margin-bottom: 0; }
+  .alert .t { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .alert .title { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+  .alert .lines { font-size: 12px; color: #b9c3da; line-height: 1.55; white-space: pre-line; }
+  .alert.buy .title { color: var(--green); }
+  .alert.tp .title { color: var(--amber); }
+  .alert.exit .title { color: var(--red); }
+  .alert.rebuy .title { color: var(--blue); }
+  .empty { color: var(--muted); font-size: 13px; text-align: center; padding: 18px 6px; }
+  footer { color: var(--muted); font-size: 12px; text-align: center; padding: 0 20px 30px; line-height: 1.6; }
+  #toast {
+    position: fixed; right: 18px; bottom: 18px; z-index: 50; display: grid; gap: 8px; max-width: 340px;
+  }
+  .toast {
+    background: #1f2a44; border: 1px solid var(--gold); color: var(--text);
+    padding: 12px 14px; border-radius: 12px; font-size: 13px; line-height: 1.5;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .45); animation: pop .25s ease;
+  }
+  @keyframes pop { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @media (max-width: 960px) {
+    .stats { grid-template-columns: repeat(3, 1fr); }
+    .cols { grid-template-columns: 1fr; }
+    .price { font-size: 38px; }
+  }
+  @media (max-width: 560px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    header { padding: 14px 16px; }
+    main { padding: 0 14px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="coin">Au</div>
+    <div>
+      <h1>Gold Monitor</h1>
+      <small>ทองคำล่วงหน้า GC=F · อัปเดตอัตโนมัติ</small>
+    </div>
+  </div>
+  <div class="actions">
+    <span class="pill" id="tgPill">Telegram: —</span>
+    <button class="primary" id="notifyBtn">🔔 เปิดแจ้งเตือน</button>
+    <button id="resetBtn">ล้างสถานะไม้</button>
+  </div>
+</header>
+
+<main>
+  <section class="card hero">
+    <div>
+      <div class="label">ราคาทองคำล่วงหน้า (GC=F)</div>
+      <div class="price"><span id="price">—</span><span class="unit">USD/oz</span></div>
+      <div class="sub"><span id="change" class="chg">—</span> · <span id="updated">กำลังโหลด...</span></div>
+    </div>
+    <div class="hero-right">
+      <span id="trend" class="badge mix">—</span>
+      <div class="hint">แนวโน้มจาก EMA20 / EMA50</div>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><div class="k">RSI (14)</div><div class="v" id="rsi">—</div><div class="n" id="rsiState">—</div></div>
+    <div class="stat"><div class="k">EMA20</div><div class="v" id="ema20">—</div><div class="n">เส้นค่าเฉลี่ย 20 วัน</div></div>
+    <div class="stat"><div class="k">EMA50</div><div class="v" id="ema50">—</div><div class="n">เส้นค่าเฉลี่ย 50 วัน</div></div>
+    <div class="stat"><div class="k">แนวรับ 20 วัน</div><div class="v" id="support" style="color:var(--green)">—</div><div class="n">โซนรับ</div></div>
+    <div class="stat"><div class="k">แนวต้าน 20 วัน</div><div class="v" id="resistance" style="color:var(--red)">—</div><div class="n">โซนขาย</div></div>
+    <div class="stat"><div class="k">ATR (14)</div><div class="v" id="atr">—</div><div class="n">แกว่งปกติต่อวัน (USD)</div></div>
+  </section>
+
+  <div class="cols">
+    <div class="col">
+      <section class="card">
+        <h2>กราฟราคาทองคำ 90 วัน</h2>
+        <div id="chart"><div class="empty">กำลังโหลดกราฟ...</div></div>
+        <div class="legend">
+          <span><i style="background:var(--gold)"></i>ราคา</span>
+          <span><i style="background:var(--amber)"></i>EMA20</span>
+          <span><i style="background:var(--blue)"></i>EMA50</span>
+          <span><i style="background:var(--green)"></i>แนวรับ</span>
+          <span><i style="background:var(--red)"></i>แนวต้าน</span>
+        </div>
+      </section>
+      <section class="card">
+        <h2>เงื่อนไขสัญญาณ (ประเมินทุกครั้งที่ตรวจราคา)</h2>
+        <div id="rules"></div>
+      </section>
+    </div>
+    <div class="col">
+      <section class="card">
+        <h2>แผนเทรด (ไม้จำลองในระบบ)</h2>
+        <div id="plan"></div>
+      </section>
+      <section class="card">
+        <h2>ประวัติการแจ้งเตือน</h2>
+        <div id="alerts"></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  ข้อมูลเพื่อการศึกษาและการเฝ้าดูเท่านั้น ไม่ใช่คำแนะนำการลงทุนหรือการรับประกันกำไร<br>
+  ราคาทองคำอ้างอิงจาก GC=F (Yahoo Finance) — ควรตรวจสอบราคาจริงกับโบรกเกอร์ก่อนซื้อขายทุกครั้ง
+</footer>
+<div id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const fmt = (x) => (x === null || x === undefined) ? "—" : Number(x).toLocaleString("th-TH", { maximumFractionDigits: 0 });
+const fmt2 = (x) => (x === null || x === undefined) ? "—" : Number(x).toFixed(1);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+let seenAlerts = null;
+let notified = new Set();
+let lastData = null;
+
+function toast(text) {
+  const box = document.createElement("div");
+  box.className = "toast";
+  box.innerHTML = text;
+  $("toast").appendChild(box);
+  setTimeout(() => box.remove(), 9000);
+}
+
+function updateNotifyBtn() {
+  const btn = $("notifyBtn");
+  if (!("Notification" in window)) { btn.textContent = "เบราว์เซอร์ไม่รองรับการแจ้งเตือน"; btn.disabled = true; return; }
+  if (Notification.permission === "granted") btn.textContent = "🔔 เปิดแจ้งเตือนแล้ว";
+  else if (Notification.permission === "denied") btn.textContent = "🔕 การแจ้งเตือนถูกปิด";
+  else btn.textContent = "🔔 เปิดแจ้งเตือน";
+}
+
+$("notifyBtn").addEventListener("click", async () => {
+  if (!("Notification" in window)) return;
+  if (Notification.permission === "default") await Notification.requestPermission();
+  updateNotifyBtn();
+  if (Notification.permission === "granted") toast("เปิดการแจ้งเตือนแล้ว ระบบจะเด้งเมื่อมีสัญญาณใหม่");
+});
+
+$("resetBtn").addEventListener("click", async () => {
+  if (!confirm("ล้างสถานะไม้จำลองและประวัติการแจ้งเตือนทั้งหมด?")) return;
+  try {
+    await fetch("/api/reset", { method: "POST" });
+    notified = new Set();
+    seenAlerts = null;
+    toast("ล้างสถานะแล้ว ระบบกำลังตรวจราคาใหม่");
+  } catch (e) { toast("ล้างสถานะไม่สำเร็จ: " + esc(e.message)); }
+});
+
+function renderChart(chart, ind) {
+  const W = 760, H = 300, L = 46, R = 14, T = 14, B = 26;
+  const n = chart.close.length;
+  if (!n) { $("chart").innerHTML = '<div class="empty">ไม่มีข้อมูลกราฟ</div>'; return; }
+  const all = [...chart.close, ...chart.ema20, ...chart.ema50, ind.support, ind.resistance];
+  let min = Math.min(...all), max = Math.max(...all);
+  const pad = (max - min) * 0.05 || 1;
+  min -= pad; max += pad;
+  const x = (i) => L + (n === 1 ? 0 : (i / (n - 1)) * (W - L - R));
+  const y = (v) => T + (1 - (v - min) / (max - min)) * (H - T - B);
+  const pts = (arr) => arr.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  // grid + y labels
+  for (let k = 0; k <= 4; k++) {
+    const v = min + (max - min) * (k / 4);
+    const yy = y(v).toFixed(1);
+    svg += `<line x1="${L}" y1="${yy}" x2="${W - R}" y2="${yy}" stroke="#26314d" stroke-width="1" stroke-dasharray="3 4"/>`;
+    svg += `<text x="${L - 8}" y="${(+yy + 4).toFixed(1)}" fill="#8b97b3" font-size="11" text-anchor="end">${fmt(v)}</text>`;
+  }
+  // support / resistance
+  svg += `<line x1="${L}" y1="${y(ind.support).toFixed(1)}" x2="${W - R}" y2="${y(ind.support).toFixed(1)}" stroke="#34d399" stroke-width="1.2" stroke-dasharray="6 5" opacity=".8"/>`;
+  svg += `<line x1="${L}" y1="${y(ind.resistance).toFixed(1)}" x2="${W - R}" y2="${y(ind.resistance).toFixed(1)}" stroke="#f87171" stroke-width="1.2" stroke-dasharray="6 5" opacity=".8"/>`;
+  svg += `<text x="${L + 6}" y="${(y(ind.resistance) - 6).toFixed(1)}" fill="#f87171" font-size="11" text-anchor="start">แนวต้าน ${fmt(ind.resistance)}</text>`;
+  svg += `<text x="${L + 6}" y="${(y(ind.support) - 6).toFixed(1)}" fill="#34d399" font-size="11" text-anchor="start">แนวรับ ${fmt(ind.support)}</text>`;
+  // series
+  svg += `<polyline points="${pts(chart.ema50)}" fill="none" stroke="#60a5fa" stroke-width="1.5" opacity=".85"/>`;
+  svg += `<polyline points="${pts(chart.ema20)}" fill="none" stroke="#fbbf24" stroke-width="1.5" opacity=".9"/>`;
+  svg += `<polyline points="${pts(chart.close)}" fill="none" stroke="#f5c451" stroke-width="2.4" stroke-linejoin="round"/>`;
+  const lastX = x(n - 1), lastY = y(chart.close[n - 1]);
+  svg += `<circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="4.5" fill="#f5c451" stroke="#0b0f1a" stroke-width="2"/>`;
+  // x labels
+  const idxs = [0, Math.floor((n - 1) / 2), n - 1];
+  idxs.forEach((i, k) => {
+    const anchor = k === 0 ? "start" : k === 2 ? "end" : "middle";
+    svg += `<text x="${x(i).toFixed(1)}" y="${H - 6}" fill="#8b97b3" font-size="11" text-anchor="${anchor}">${esc(chart.labels[i])}</text>`;
+  });
+  svg += `</svg>`;
+  $("chart").innerHTML = svg;
+}
+
+function renderRules(rules) {
+  $("rules").innerHTML = rules.map(r => `
+    <div class="rule ${esc(r.side)}">
+      <div>
+        <div class="name">${esc(r.name)}</div>
+        <div class="cond">${esc(r.cond)}</div>
+      </div>
+      <span class="state ${r.active ? "on" : ""} ${esc(r.side)}">${r.active ? "เงื่อนไขเกิดแล้ว" : "รอเงื่อนไข"}</span>
+    </div>`).join("");
+}
+
+function renderPlan(d) {
+  const p = d.plan, st = d.state;
+  let html = "";
+  if (st.in_position) {
+    html += `<div class="plan-status holding">🟢 กำลังถือไม้จำลองที่ ${fmt(p.entry)}</div>`;
+    html += `<div class="plan-row"><span>จุดเข้าซื้อ</span><b>${fmt(p.entry)}</b></div>`;
+    html += `<div class="plan-row"><span>จุดสูงสุดระหว่างถือ</span><b>${fmt(st.peak)}</b></div>`;
+    html += `<div class="plan-row"><span>จุดขายออก (trailed stop)</span><b style="color:var(--red)">${fmt(p.stop)}</b></div>`;
+    html += `<div class="plan-row"><span>เป้าหมายขายบางส่วน (+2 ATR)</span><b style="color:var(--amber)">${fmt(p.tp1)}</b></div>`;
+    html += `<div class="plan-row"><span>เป้าหมายเต็ม (+3 ATR)</span><b style="color:var(--green)">${fmt(p.tp_full)}</b></div>`;
+    html += `<div class="plan-row"><span>ขายทำกำไรบางส่วนแล้ว</span><b>${st.tp_alerted ? "ใช่" : "ยัง"}</b></div>`;
+  } else {
+    html += `<div class="plan-status flat">⚪ ยังไม่ถือไม้ — รอสัญญาณซื้อ</div>`;
+    html += `<div class="plan-row"><span>โซนซื้อรับเด้ง (RSI ≤ 35)</span><b style="color:var(--green)">≤ ${fmt(p.buy_dip_max)}</b></div>`;
+    html += `<div class="plan-row"><span>จุดซื้อเมื่อยืนยัน (ปิดเหนือ EMA20)</span><b>${fmt(p.confirm_above)}</b></div>`;
+    if (p.rebuy_below !== null) {
+      html += `<div class="plan-row"><span>โซนซ้อนซื้อรอบใหม่ (RSI ≤ 38)</span><b style="color:var(--blue)">≤ ${fmt(p.rebuy_below)}</b></div>`;
+    }
+    if (st.exit_price) {
+      html += `<div class="plan-row"><span>จุดขายออกครั้งล่าสุด</span><b>${fmt(st.exit_price)}</b></div>`;
+    }
+  }
+  $("plan").innerHTML = html;
+}
+
+function renderAlerts(alerts) {
+  if (!alerts.length) {
+    $("alerts").innerHTML = '<div class="empty">ยังไม่มีสัญญาณ<br>ระบบตรวจราคาทองคำอัตโนมัติและจะแจ้งที่นี่เมื่อเงื่อนไขเกิด</div>';
+    return;
+  }
+  $("alerts").innerHTML = alerts.map(a => {
+    const side = a.title.includes("BUY") ? (a.title.includes("RE-BUY") ? "rebuy" : "buy")
+      : a.title.includes("TAKE PROFIT") ? "tp" : a.title.includes("EXIT") ? "exit" : "";
+    return `<div class="alert ${side}">
+      <div class="t"><span>${esc(a.time)}</span><span>#${a.id}</span></div>
+      <div class="title">${esc(a.title)}</div>
+      <div class="lines">${esc((a.lines || []).join("\n"))}</div>
+    </div>`;
+  }).join("");
+}
+
+function notifyNewAlerts(alerts) {
+  if (seenAlerts === null) {
+    seenAlerts = new Set(alerts.map(a => a.id));
+    return;
+  }
+  const fresh = alerts.filter(a => !seenAlerts.has(a.id));
+  fresh.forEach(a => {
+    seenAlerts.add(a.id);
+    const body = (a.lines || []).join("\n");
+    toast(`<b>${esc(a.title)}</b><br>${esc((a.lines || []).slice(0, 2).join("<br>"))}`);
+    if ("Notification" in window && Notification.permission === "granted" && !notified.has(a.id)) {
+      notified.add(a.id);
+      try { new Notification(a.title, { body: body, tag: "gold-" + a.id }); } catch (e) {}
+    }
+  });
+}
+
+function render(d) {
+  if (!d || d.loading) { $("updated").textContent = "กำลังโหลดข้อมูลราคา..."; return; }
+  lastData = d;
+  const ind = d.indicators;
+  $("price").textContent = fmt(d.price);
+  const chg = $("change");
+  const sign = d.change_pct >= 0 ? "+" : "";
+  chg.textContent = `${sign}${d.change_pct.toFixed(2)}%`;
+  chg.className = "chg " + (d.change_pct >= 0 ? "up" : "down");
+  $("updated").textContent = `อัปเดต ${d.updated_at} น. (ตรวจทุก ${d.check_every} วิ)`;
+  const tb = $("trend");
+  tb.textContent = d.trend;
+  tb.className = "badge " + (d.trend === "ขาขึ้น" ? "up" : d.trend === "ขาลง" ? "down" : "mix");
+  $("rsi").textContent = ind.rsi.toFixed(1);
+  $("rsi").style.color = ind.rsi <= 35 ? "var(--green)" : ind.rsi >= 70 ? "var(--red)" : "var(--text)";
+  $("rsiState").textContent = d.rsi_state;
+  $("ema20").textContent = fmt(ind.ema20);
+  $("ema20").style.color = d.price > ind.ema20 ? "var(--green)" : "var(--red)";
+  $("ema50").textContent = fmt(ind.ema50);
+  $("ema50").style.color = d.price > ind.ema50 ? "var(--green)" : "var(--red)";
+  $("support").textContent = fmt(ind.support);
+  $("resistance").textContent = fmt(ind.resistance);
+  $("atr").textContent = fmt(ind.atr);
+  $("tgPill").textContent = d.telegram ? "Telegram: เปิดใช้แล้ว" : "Telegram: ยังไม่ตั้งค่า";
+  renderChart(d.chart, ind);
+  renderRules(d.rules);
+  renderPlan(d);
+  renderAlerts(d.alerts || []);
+  notifyNewAlerts(d.alerts || []);
+}
+
+async function poll() {
+  try {
+    const res = await fetch("/api/status", { cache: "no-store" });
+    render(await res.json());
+  } catch (e) {
+    $("updated").textContent = "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กำลังลองใหม่...";
+  }
+}
+
+updateNotifyBtn();
+poll();
+setInterval(poll, 15000);
+</script>
+</body>
+</html>
