@@ -8,9 +8,10 @@
 
 GitHub Actions จะตรวจราคาทุก ~15 นาที แล้วแจ้งเตือนผ่าน GitHub Issue (และ Telegram ถ้าตั้งค่าไว้)
 
-- หน้าเว็บ (GitHub Pages): https://n8ndata.github.io/gold-monitor/ (ต้องเปิด Pages และให้ repo เป็น public ก่อน)
-- ตั้งค่าครั้งแรก: ไปที่ repo → **Settings → Actions → General → Workflow permissions** เลือก **Read and write permissions** แล้วกด Save
-  (เพื่อให้ workflow เขียนไฟล์ `data/` และเปิด Issue ได้)
+- หน้าเว็บ: ไฟล์พร้อมอยู่ที่ `docs/` แล้ว แต่ GitHub Pages ใช้กับ repo แบบ private ไม่ได้ในบัญชีฟรี
+  ถ้าต้องการหน้าเว็บ ให้เปลี่ยน repo เป็น public แล้วไปที่ **Settings → Pages** → Source: **Deploy from a branch** → Branch: **main**, โฟลเดอร์ **/docs** → Save
+  ลิงก์หน้าเว็บจะเป็น https://n8ndata.github.io/gold-monitor/
+- ถ้า workflow รันไม่ผ่านเพราะเขียนไฟล์หรือเปิด Issue ไม่ได้: ไปที่ **Settings → Actions → General → Workflow permissions** เลือก **Read and write permissions** แล้วกด Save
 - ตรวจทันที: ไปที่แท็บ **Actions → Gold alert check → Run workflow**
 - ต้องการล้างสถานะไม้จำลอง: กด **Run workflow** แล้วเลือกช่อง **ล้างสถานะไม้...** เป็น true
 - เมื่อมีสัญญาณ ระบบจะ:
