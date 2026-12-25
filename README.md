@@ -8,9 +8,7 @@
 
 GitHub Actions จะตรวจราคาทุก ~15 นาที แล้วแจ้งเตือนผ่าน GitHub Issue (และ Telegram ถ้าตั้งค่าไว้)
 
-- หน้าเว็บ: ไฟล์พร้อมอยู่ที่ `docs/` แล้ว แต่ GitHub Pages ใช้กับ repo แบบ private ไม่ได้ในบัญชีฟรี
-  ถ้าต้องการหน้าเว็บ ให้เปลี่ยน repo เป็น public แล้วไปที่ **Settings → Pages** → Source: **Deploy from a branch** → Branch: **main**, โฟลเดอร์ **/docs** → Save
-  ลิงก์หน้าเว็บจะเป็น https://n8ndata.github.io/gold-monitor/
+- หน้าเว็บ: https://n8ndata.github.io/gold-monitor/ (GitHub Pages อ่านจากโฟลเดอร์ `docs/` ของ branch `main`)
 - ถ้า workflow รันไม่ผ่านเพราะเขียนไฟล์หรือเปิด Issue ไม่ได้: ไปที่ **Settings → Actions → General → Workflow permissions** เลือก **Read and write permissions** แล้วกด Save
 - ตรวจทันที: ไปที่แท็บ **Actions → Gold alert check → Run workflow**
 - ต้องการล้างสถานะไม้จำลอง: กด **Run workflow** แล้วเลือกช่อง **ล้างสถานะไม้...** เป็น true
@@ -24,7 +22,7 @@ GitHub Actions จะตรวจราคาทุก ~15 นาที แล�
   - `docs/index.html`, `docs/status.json` — หน้าเว็บสำหรับ GitHub Pages (อ่าน `status.json` อย่างเดียว)
 - ข้อจำกัด:
   - GitHub Actions อาจเริ่มงานช้ากว่าเวลาที่ตั้ง 5–15 นาทีในช่วงคนใช้เยอะ
-  - GitHub Pages แสดงไฟล์ที่ commit แล้ว จึงตามหลังได้ถึง ~10 นาที และใช้ได้กับ repo public (บัญชีฟรี)
+  - GitHub Pages แสดงไฟล์ที่ commit แล้ว จึงตามหลังได้ถึง ~10 นาที
   - หน้า Pages เปิดแจ้งเตือนในเบราว์เซอร์ได้ แต่ต้องเปิดหน้าค้างไว้
   - workflow อาจถูกปิดอัตโนมัติถ้า repo ไม่มีกิจกรรม 60 วัน (การ commit ของ workflow เองนับเป็นกิจกรรม)
 
@@ -62,4 +60,4 @@ docker build -t gold-monitor . && docker run -p 3000:3000 gold-monitor
 | `AGENTMAIL_API_KEY`, `AGENTMAIL_RECIPIENT`, `AGENTMAIL_WEBHOOK_SECRET` | ส่งอีเมลแจ้งเตือน (เวอร์ชัน Python) |
 | `PORT`, `CHECK_INTERVAL` | พอร์ตและรอบการตรวจของเวอร์ชัน Python |
 
-ใส่ค่าเหล่านี้ใน Secrets ของผู้ให้บริการที่ใช้อยู่ อย่าใส่ในโค้ดหรือ commit ขึ้น repo
+ใส่ค่าเหล่านี้ใน Secrets ผู้ให้บริการที่ใช้อยู่ อย่าใส่ในโค้ดหรือ commit ขึ้น repo
