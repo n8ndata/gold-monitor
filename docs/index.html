@@ -146,6 +146,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt
 
 let seenAlerts = null;
 let notified = new Set();
+let latest = null;
 
 function toast(text) {
   const box = document.createElement("div");
@@ -157,18 +158,52 @@ function toast(text) {
 
 function updateNotifyBtn() {
   const btn = $("notifyBtn");
-  if (!("Notification" in window)) { btn.textContent = "เบราว์เซอร์ไม่รองรับการแจ้งเตือน"; btn.disabled = true; return; }
-  if (Notification.permission === "granted") btn.textContent = "🔔 เปิดแจ้งเตือนแล้ว";
-  else if (Notification.permission === "denied") btn.textContent = "🔕 การแจ้งเตือนถูกปิด";
+  if (!("Notification" in window)) {
+    btn.textContent = "เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน";
+    btn.disabled = true;
+    return;
+  }
+  if (Notification.permission === "granted") btn.textContent = "🔔 แจ้งเตือนเปิดอยู่ · กดเพื่อทดสอบ";
+  else if (Notification.permission === "denied") btn.textContent = "🔕 การแจ้งเตือนถูกบล็อก";
   else btn.textContent = "🔔 เปิดแจ้งเตือน";
+}
+
+async function showNotification(title, opts) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return false;
+  try {
+    const reg = ("serviceWorker" in navigator) ? await navigator.serviceWorker.getRegistration() : null;
+    if (reg && reg.showNotification) { await reg.showNotification(title, opts); return true; }
+  } catch (e) {}
+  try { new Notification(title, opts); return true; } catch (e) { return false; }
+}
+
+async function sendTestNotification() {
+  const body = latest
+    ? `ราคาล่าสุด ${fmt(latest.price)} USD/oz · อัปเดต ${latest.updated_at} น.`
+    : "ระบบจะเด้งเมื่อมีสัญญาณใหม่";
+  const ok = await showNotification("Gold Monitor: แจ้งเตือนทำงานแล้ว", { body: body, tag: "gold-test" });
+  if (ok) toast("ส่งแจ้งเตือนทดสอบแล้ว ถ้าไม่เห็นการเด้ง ให้เช็กการตั้งค่าการแจ้งเตือนของเว็บนี้ในเบราว์เซอร์");
+  else toast("ส่งแจ้งเตือนทดสอบไม่สำเร็จ กรุณากดปุ่มอีกครั้ง");
 }
 
 $("notifyBtn").addEventListener("click", async () => {
   if (!("Notification" in window)) return;
-  if (Notification.permission === "default") await Notification.requestPermission();
+  if (Notification.permission === "default") {
+    try { await Notification.requestPermission(); } catch (e) {}
+  }
   updateNotifyBtn();
-  if (Notification.permission === "granted") toast("เปิดการแจ้งเตือนแล้ว ระบบจะเด้งเมื่อมีสัญญาณใหม่");
+  if (Notification.permission === "granted") {
+    await sendTestNotification();
+  } else if (Notification.permission === "denied") {
+    toast("เบราว์เซอร์บล็อกการแจ้งเตือนไว้ เปิดได้ที่ไอคอนตั้งค่าเว็บ (แม่กุญแจ) → การแจ้งเตือน → อนุญาต แล้วกดปุ่มอีกครั้ง");
+  } else {
+    toast("ยังไม่ได้อนุญาตการแจ้งเตือน กดปุ่มแล้วเลือก “อนุญาต” อีกครั้ง");
+  }
 });
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
 
 function renderChart(chart, ind) {
   const W = 760, H = 300, L = 46, R = 14, T = 14, B = 26;
@@ -269,12 +304,13 @@ function notifyNewAlerts(alerts) {
     toast(`<b>${esc(a.title)}</b><br>${esc((a.lines || []).slice(0, 2).join("<br>"))}`);
     if ("Notification" in window && Notification.permission === "granted" && !notified.has(a.id)) {
       notified.add(a.id);
-      try { new Notification(a.title, { body: body, tag: "gold-" + a.id }); } catch (e) {}
+      showNotification(a.title, { body: body, tag: "gold-" + a.id });
     }
   });
 }
 
 function render(d) {
+  latest = d;
   const ind = d.indicators;
   $("price").textContent = fmt(d.price);
   const chg = $("change");
