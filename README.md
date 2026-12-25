@@ -60,4 +60,4 @@ docker build -t gold-monitor . && docker run -p 3000:3000 gold-monitor
 | `AGENTMAIL_API_KEY`, `AGENTMAIL_RECIPIENT`, `AGENTMAIL_WEBHOOK_SECRET` | ส่งอีเมลแจ้งเตือน (เวอร์ชัน Python) |
 | `PORT`, `CHECK_INTERVAL` | พอร์ตและรอบการตรวจของเวอร์ชัน Python |
 
-ใส่ค่าเหล่านี้ใน Secrets ผู้ให้บริการที่ใช้อยู่ อย่าใส่ในโค้ดหรือ commit ขึ้น repo
+ใส่ค่าเหล่านี้ใน Secrets ของผู้ให้บริการที่ใช้อยู่ อย่าใส่ในโค้ดหรือ commit ขึ้น repo
